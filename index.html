@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 生成圖像與摹寫教材</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 使用 Inter 字體 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .accordion-header {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .accordion-content {
+            /* 預設收合狀態 */
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out, padding 0.4s ease-in-out;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        .accordion-content.open {
+            /* 展開狀態：將高度調高至 5000px, 確保所有內容都能顯示 */
+            max-height: 5000px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .prompt-input-group label {
+            min-width: 80px;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 sm:p-10">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-blue-800 mb-2">AI 生成圖像與高階溝通技巧</h1>
+            <p class="text-xl text-gray-600">整理自《AI課程初探：生成圖像與摹寫練習》與《AI生成蛋黃酥圖像咒語分析》</p>
+        </header>
+
+        <!-- 區塊容器 -->
+        <div id="accordion-container">
+            <!-- 區塊 1: AI 生成圖像的基礎步驟與六大元素 (新增範例) -->
+            <div class="mb-6 rounded-lg shadow-lg bg-white border border-blue-100">
+                <div class="accordion-header p-4 sm:p-5 bg-blue-600 text-white rounded-t-lg flex justify-between items-center hover:bg-blue-700 transition" onclick="toggleAccordion(this)">
+                    <h2 class="text-xl font-semibold">1. AI 生成圖像的基礎：步驟與咒語六大元素</h2>
+                    <svg class="w-6 h-6 transform transition-transform duration-300 rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <!-- 內容預設為收合 -->
+                <div class="accordion-content p-4 sm:p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 border-b pb-2">生成圖像三步驟</h3>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-700 ml-4">
+                        <li>**分析文本**：閱讀文本內容，翻譯成白話，並嘗試分析背後意涵，為指示詞做準備。</li>
+                        <li>**提取元素**：從文本中抓出能變成圖像的具體元素，決定 AI 要「畫」出來的部分。</li>
+                        <li>**下指示詞（Prompt/咒語）**：提供 AI 文字提示，完善的 Prompt 是輸出品質的關鍵。</li>
+                    </ol>
+
+                    <h3 class="text-2xl font-bold text-gray-800 my-4 border-b pb-2">一張優秀圖像的六大元素</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">1. 主題主角</p>
+                            <p class="text-sm text-gray-600">人物或物品的外觀與特徵。</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">2. 環境背景</p>
+                            <p class="text-sm text-gray-600">季節氣候等外在環境條件。</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">3. 附加項目</p>
+                            <p class="text-sm text-gray-600">想特別強調的部分，如光線、情緒。</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">4. 畫面構圖</p>
+                            <p class="text-sm text-gray-600">想呈現的圖像內容與主軸，如特寫、全景。</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">5. 類型風格</p>
+                            <p class="text-sm text-gray-600">藝術風格、表現形式、技巧、材質（如水彩、油畫、3D渲染）。</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <p class="font-bold text-blue-700">6. 鏡頭視角</p>
+                            <p class="text-sm text-gray-600">希望圖像呈現的視角與運鏡（如俯視、仰視）。</p>
+                        </div>
+                    </div>
+
+                    <!-- 新增：六大元素的範例表格 -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-6 mb-3 border-b pb-2">💡 元素範例與具體描述詞彙</h4>
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">元素</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/4">具體描述詞彙範例</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">1. 主題主角</td>
+                                <td class="px-3 py-2">一位穿著未來感機甲的日本武士, 一顆被咬了一口的香草甜甜圈, 一隻眼睛閃爍著藍光的西伯利亞哈士奇。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">2. 環境背景</td>
+                                <td class="px-3 py-2">霧氣瀰漫的古老森林, 18 世紀的巴黎街景, 一個被藤蔓覆蓋的廢棄太空站內部。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">3. 附加項目</td>
+                                <td class="px-3 py-2">柔和的倫勃朗光線 (Rembrandt lighting), 悲傷且沉思的氛圍, 充滿微粒灰塵 (Particle Dust), 極致的細節。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">4. 畫面構圖</td>
+                                <td class="px-3 py-2">俯視角 (Top Down View), 景深極淺的微距特寫 (Macro Shot with Shallow Depth of Field), 遵循三分法構圖。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">5. 類型風格</td>
+                                <td class="px-3 py-2">像素藝術 (Pixel Art), 經典油畫 (Oil Painting), 虛幻引擎 5 (Unreal Engine 5) 渲染, 剪紙藝術 (Papercut Art)。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">6. 鏡頭視角</td>
+                                <td class="px-3 py-2">廣角鏡頭 (Wide Angle), 散景 (Bokeh) 效果, 運動模糊 (Motion Blur), 35mm 鏡頭。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 範例表格結束 -->
+                </div>
+            </div>
+
+            <!-- 區塊 2: 咒語實戰練習與分析 -->
+            <div class="mb-6 rounded-lg shadow-lg bg-white border border-green-100">
+                <div class="accordion-header p-4 sm:p-5 bg-green-600 text-white rounded-t-lg flex justify-between items-center hover:bg-green-700 transition" onclick="toggleAccordion(this)">
+                    <h2 class="text-xl font-semibold">2. 咒語實戰：荔枝詩與蛋黃酥分析</h2>
+                    <svg class="w-6 h-6 transform transition-transform duration-300 rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <!-- 內容預設為收合 -->
+                <div class="accordion-content p-4 sm:p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 border-b pb-2">案例一：蘇軾〈食荔支〉</h3>
+                    <p class="mb-3 italic text-gray-600">示範詩句：「日啖荔支三百顆」</p>
+                    <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-300">
+                        <p class="font-bold text-yellow-800 mb-2">💡 範例指示詞：</p>
+                        <p class="text-sm text-gray-700">「立體書頁面: 中國紙雕藝術, 一個中國古人在吃荔枝, 簡約風格, 細節。」</p>
+                    </div>
+
+                    <!-- 蘇軾〈食荔支〉的範例圖像 -->
+                    <div class="mt-4 mb-4">
+                        <img src="https://i.postimg.cc/P5hnnVVq/ece347f5-c29e-49fc-a69c-125cae621daf.jpg" 
+                             alt="AI生成圖像：立體書頁面中，一位中國古人正在吃荔枝" 
+                             class="w-full h-auto rounded-lg shadow-xl border border-gray-200">
+                        <p class="text-xs text-gray-500 text-center mt-2">圖例：AI根據「日啖荔支三百顆」詩句生成的圖像 (圖片來源：用戶提供)</p>
+                    </div>
+                    <!-- 圖像插入結束 -->
+
+                    <!-- 荔枝詩指示詞分析 (已強化說明) -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-4 mb-3">範例指示詞的元素解構（六大元素）</h4>
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">六大元素</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/4">對應指示詞及說明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">1. 主題主角</td>
+                                <td class="px-3 py-2">「**一個中國古人在吃荔枝**」。明確指定人物（中國古人）、核心物件（荔枝）和動作（啖/吃）。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">2. 環境背景</td>
+                                <td class="px-3 py-2">（**未指定**）。由「立體書頁面」風格暗示，背景會是書頁的米白色或古樸色調，營造出閱讀與欣賞的空間感。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">3. 附加項目</td>
+                                <td class="px-3 py-2">「**細節**」。強調圖像在紙雕結構、人物服裝、荔枝紋理上的精緻度，提升視覺品質。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">4. 畫面構圖</td>
+                                <td class="px-3 py-2">「**立體書頁面**」。將整個場景框定在一個特殊的媒介中，既是構圖元素，也是風格框架。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">5. 類型風格</td>
+                                <td class="px-3 py-2">「**中國紙雕藝術**」與「**簡約風格**」。限定了圖像的藝術形式（材質、手法），確保畫面具有東方古典的藝術氣息。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-blue-700">6. 鏡頭視角</td>
+                                <td class="px-3 py-2">（**未指定**）。預設為對立體書的平視視角或微俯視角，用於清晰展示書頁上的紙雕內容。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 荔枝詩指示詞分析結束 -->
+
+                    <h3 class="text-2xl font-bold text-gray-800 my-4 border-b pb-2">案例二：蛋黃酥圖像分析</h3>
+                    <p class="mb-3 text-gray-700">精準描述是成功生成的關鍵。以下是將長篇提示詞解構為「六大元素」及「逐句分析」的表格：</p>
+                    <div class="p-4 bg-pink-50 rounded-lg border border-pink-300 mb-4">
+                        <p class="font-bold text-pink-800">完整指示詞：</p>
+                        <p class="text-sm text-gray-700">「一個白色的陶瓷盤子，盤子上放著兩個金黃色的鐘形酥皮點心，這些點心有著圓形外觀和薄薄的層層酥皮，表面稍微裂開，並點綴著一些小黑芝麻。其中一個被縱向切開展示內餡，內餡是綿密帶軟爛顆粒的紅豆餡，中間包裹著切半的紅棕色蛋黃。背景是一個米色格子狀的餐巾放在木頭小圓桌上，整體氛圍樸實且寧靜。」</p>
+                    </div>
+
+                    <!-- 蛋黃酥的範例圖像 -->
+                    <div class="mt-4 mb-4">
+                        <img src="https://i.postimg.cc/xjHZjyzJ/bd436e55-e187-4e8e-9c58-bcf16945f87f.jpg" 
+                             alt="AI生成圖像：剖開的蛋黃酥展示內餡" 
+                             class="w-full h-auto rounded-lg shadow-xl border border-gray-200">
+                        <p class="text-xs text-gray-500 text-center mt-2">圖例：AI根據詳細提示詞生成的蛋黃酥圖像 (圖片來源：用戶提供)</p>
+                    </div>
+                    <!-- 圖像插入結束 -->
+
+                    <!-- 蛋黃酥指示詞分析表格 - 依六大元素 -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-4 mb-3">（一）範例指示詞的元素解構（六大元素）</h4>
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg mb-6">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">六大元素</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/4">對應指示詞及說明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">1. 主題主角</td>
+                                <td class="px-3 py-2">
+                                    <span class="font-medium">金黃色的鐘形酥皮點心 (蛋黃酥)</span>。<br>
+                                    **外觀特徵：** 圓形、薄薄的層層酥皮、表面稍微裂開、點綴著小黑芝麻。<br>
+                                    **內餡特徵：** 綿密帶軟爛顆粒的紅豆餡、切半的紅棕色蛋黃。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">2. 環境背景</td>
+                                <td class="px-3 py-2">
+                                    <span class="font-medium">背景是一個米色格子狀的餐巾放在木頭小圓桌上</span>。<br>
+                                    明確定義了食物的陳列環境，為圖像建立了溫暖、樸實的基調。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">3. 附加項目</td>
+                                <td class="px-3 py-2">
+                                    **整體氛圍樸實且寧靜**。這句指示詞引導 AI 調整光線和色彩飽和度，避免過於鮮豔或誇張的呈現，影響圖像情緒。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">4. 畫面構圖</td>
+                                <td class="px-3 py-2">
+                                    <span class="font-medium">一個白色的陶瓷盤子</span>（定位和陳列）。<br>
+                                    <span class="font-medium">其中一個被縱向切開展示內餡</span>（強調剖面，是畫面核心要呈現的視覺內容）。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">5. 類型風格</td>
+                                <td class="px-3 py-2">
+                                    （**未指定**）。由於描述極度細緻且專業，AI 預設將會以**高清、專業食物攝影**的寫實風格來呈現。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-pink-700">6. 鏡頭視角</td>
+                                <td class="px-3 py-2">
+                                    （**未指定**）。預設為貼近食物的**特寫鏡頭**或略微俯拍的**餐桌視角**，以最大化食物的細節誘惑力。
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 蛋黃酥指示詞分析表格 - 依六大元素 結束 -->
+                    
+                    <!-- 蛋黃酥指示詞分析表格 - 依原文對應 (新加入的部分) -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-6 mb-3">（二）老師指示詞的逐句分析（原文對應）</h4>
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5">指示詞（Prompt）</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/5">分析</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <tr>
+                                <td class="px-3 py-2">一個白色的陶瓷盤子</td>
+                                <td class="px-3 py-2">放置物體的媒介（地方），如果沒特別想法，這個部分可以不用寫，AI自己會設計。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">盤子上放著兩個金黃色的鐘形酥皮點心</td>
+                                <td class="px-3 py-2">物體的種類名稱，對物體外觀進行初步的描述。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">這些點心有著圓形外觀和薄薄的層層酥皮，表面稍微裂開，並點綴著一些小黑芝麻。</td>
+                                <td class="px-3 py-2">進一步深入細緻描述物體的外觀特點、型態等內容（你覺得一顆完整蛋黃酥應該要具備的特徵）。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">其中一個被縱向切開展示內餡</td>
+                                <td class="px-3 py-2">**畫面構圖**關鍵詞，明確要求呈現剖面，是摹寫的重點，讓 AI 知道你要拍特寫和細節。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">內餡是綿密帶軟爛顆粒的紅豆餡，中間包裹著切半的紅棕色蛋黃。</td>
+                                <td class="px-3 py-2">**內餡的摹寫**，針對食物的顏色、型態、口感進行描述，越細節越能還原真實感。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">背景是一個米色格子狀的餐巾放在木頭小圓桌上</td>
+                                <td class="px-3 py-2">**環境背景**的細節，能幫助 AI 確定整體的氛圍、色調和拍攝場景。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2">整體氛圍樸實且寧靜。</td>
+                                <td class="px-3 py-2">**附加項目**，指引 AI 輸出圖片的情緒和感受，影響最終的色彩和光線處理。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 蛋黃酥指示詞分析表格 - 依原文對應 結束 -->
+                </div>
+            </div>
+
+            <!-- 區塊 3: 摹寫練習與感官解構 (新增範例) -->
+            <div class="mb-6 rounded-lg shadow-lg bg-white border border-purple-100">
+                <div class="accordion-header p-4 sm:p-5 bg-purple-600 text-white rounded-t-lg flex justify-between items-center hover:bg-purple-700 transition" onclick="toggleAccordion(this)">
+                    <h2 class="text-xl font-semibold">3. 摹寫練習：用感官解構食物</h2>
+                    <svg class="w-6 h-6 transform transition-transform duration-300 rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <!-- 內容預設為收合 -->
+                <div class="accordion-content p-4 sm:p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 border-b pb-2">何謂摹寫？</h3>
+                    <p class="mb-4 text-gray-700">將有關事物的各種感覺（如顏色、形狀、氣味、聲音）透過主觀加以形容與描述。這是訓練精準描述能力的重要技巧，也是優化 AI 指示詞的基礎。</p>
+
+                    <!-- 新增：感官摹寫範例表格 -->
+                    <h4 class="text-xl font-bold text-gray-800 mb-3">☕ 以「熱騰騰的咖啡」為例</h4>
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">感官</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5">摹寫內容</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5">具體摹寫範例</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">視覺</td>
+                                <td class="px-3 py-2">色彩、景物、動作等視覺意象的文字描寫。</td>
+                                <td class="px-3 py-2">濃稠如墨的黑褐色液體，杯緣環繞著一圈**蒸騰的白霧**，油光閃爍的濃縮咖啡油脂 (Crema)。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">聽覺</td>
+                                <td class="px-3 py-2">針對事物所發出的各種聲音加以描繪。</td>
+                                <td class="px-3 py-2">義式機低沉的**「轟鳴」聲**，湯匙輕敲陶瓷發出的**清脆「叮」響**，熱水滴落的**「嗒嗒」聲**。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">嗅覺</td>
+                                <td class="px-3 py-2">對鼻子所聞到的氣味加以描摹與刻畫。</td>
+                                <td class="px-3 py-2">撲鼻而來烘烤過的**堅果香氣**，混雜著一絲**焦糖的微甜**，帶著土壤的**深沉氣息**。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">味覺</td>
+                                <td class="px-3 py-2">對嘴巴及舌頭品嘗到的口感和滋味加以描繪。</td>
+                                <td class="px-3 py-2">入口**醇厚飽滿**，在舌尖迴盪著**黑巧克力的微苦**，後續有**莓果的酸調**湧現。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">觸覺</td>
+                                <td class="px-3 py-2">將身體皮膚所接觸到的事物（軟、硬、輕、重）等描寫出來。</td>
+                                <td class="px-3 py-2">溫暖的**陶瓷手感**，液體滑過舌尖時**微燙**且**綿密**的質感。</td>
+                            </tr>
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-purple-700">綜合</td>
+                                <td class="px-3 py-2">融合兩種或兩種以上不同的感覺做多重角度的描摹。</td>
+                                <td class="px-3 py-2">在**濃郁的苦澀味覺**中，伴隨著**堅果的香氣 (嗅覺)**，以及口腔中**溫熱滑順 (觸覺)** 的液體。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 範例表格結束 -->
+                </div>
+            </div>
+
+            <!-- 區塊 4: AI 溝通進階技巧 -->
+            <div class="mb-6 rounded-lg shadow-lg bg-white border border-red-100">
+                <div class="accordion-header p-4 sm:p-5 bg-red-600 text-white rounded-t-lg flex justify-between items-center hover:bg-red-700 transition" onclick="toggleAccordion(this)">
+                    <h2 class="text-xl font-semibold">4. 與 AI 的高階溝通技巧：互動中尋找答案</h2>
+                    <svg class="w-6 h-6 transform transition-transform duration-300 rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <!-- 內容預設為收合 -->
+                <div class="accordion-content p-4 sm:p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">五大高階溝通技巧與實戰範例</h3>
+
+                    <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">技巧名稱</th>
+                                <th class="px-3 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-3/4">說明與具體範例</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+                            <!-- 追問法 (Chasing) -->
+                            <tr>
+                                <td class="px-3 py-4 font-bold text-red-700 align-top">追問法 (Chasing)</td>
+                                <td class="px-3 py-4 text-gray-700">
+                                    <p class="mb-2">針對回覆進行多輪提問（差別、步驟、條件），從泛大眾內容過渡到專屬領域的精細細節。</p>
+                                    <div class="p-2 bg-red-50 rounded-lg border border-red-200">
+                                        <p class="font-semibold text-red-800 mb-1">💡 實戰範例：</p>
+                                        <p class="text-xs">**第一問 (主題+面向)：**「請列出 17 世紀荷蘭黃金時代的繪畫特徵。」</p>
+                                        <p class="text-xs">**第二問 (細節追問)：**「承上，如果要畫一張『讀信的女子』，在**光線運用**上有哪些具體要求？請用形容詞描述。」</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 元素碰撞法 (Element Collision) -->
+                            <tr>
+                                <td class="px-3 py-4 font-bold text-red-700 align-top">元素碰撞法 (Element Collision)</td>
+                                <td class="px-3 py-4 text-gray-700">
+                                    <p class="mb-2">產出兩個不相關的內容 A 和 B，然後強硬要求 AI 將兩者合邏輯地混合碰撞，拓展思路。</p>
+                                    <div class="p-2 bg-red-50 rounded-lg border border-red-200">
+                                        <p class="font-semibold text-red-800 mb-1">💡 實戰範例：</p>
+                                        <p class="text-xs">1. 讓 AI 寫一篇關於**未來火星殖民地**的報告。</p>
+                                        <p class="text-xs">2. 讓 AI 分析**宋代山水畫**的筆墨意境。</p>
+                                        <p class="text-xs">**碰撞指令：**「請將火星殖民地生活與宋代山水畫的意境融合，創作一首五言律詩。」</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 擴寫與改寫法 (Rewriting & Expansion) -->
+                            <tr>
+                                <td class="px-3 py-4 font-bold text-red-700 align-top">擴寫與改寫法 (Rewriting & Expansion)</td>
+                                <td class="px-3 py-4 text-gray-700">
+                                    <p class="mb-2">提供內容的上半部讓 AI 撰寫下半部，或將制式內容以不同寫作技巧強硬轉換風格。</p>
+                                    <div class="p-2 bg-red-50 rounded-lg border border-red-200">
+                                        <p class="font-semibold text-red-800 mb-1">💡 實戰範例：</p>
+                                        <p class="text-xs">「請將這段描寫**暴風雨**的散文，改寫成**電影劇本分鏡描述**，特別強調鏡頭角度 (如特寫、搖鏡) 和音效的處理。」</p>
+                                        <p class="text-xs italic mt-1">[接著提供一段描寫暴風雨的散文]</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 反問法 (Counter-Question) -->
+                            <tr>
+                                <td class="px-3 py-4 font-bold text-red-700 align-top">反問法 (Counter-Question)</td>
+                                <td class="px-3 py-4 text-gray-700">
+                                    <p class="mb-2">不直接下指令，而是以反問句引導 AI 思考自身的需求，讓 AI 成為引導者。</p>
+                                    <div class="p-2 bg-red-50 rounded-lg border border-red-200">
+                                        <p class="font-semibold text-red-800 mb-1">💡 實戰範例：</p>
+                                        <p class="text-xs">**優化提問：**「我正在準備一篇關於 AI 倫理的報告。請問為了寫出**最具說服力**的文章，我需要提供哪些**關鍵論點和資料來源**給你？」</p>
+                                        <p class="text-xs italic mt-1">[取代：「請寫一篇關於 AI 倫理的文章。」]</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 人設法 (Persona Prompting) -->
+                            <tr>
+                                <td class="px-3 py-4 font-bold text-red-700 align-top">人設法 (Persona Prompting)</td>
+                                <td class="px-3 py-4 text-gray-700">
+                                    <p class="mb-2">將自己與 AI 設定為某種角色，讓 AI 以該角色的專業知識、口吻或立場來回覆。</p>
+                                    <div class="p-2 bg-red-50 rounded-lg border border-red-200">
+                                        <p class="font-semibold text-red-800 mb-1">💡 實戰範例：</p>
+                                        <p class="text-xs">「請你扮演一位**米其林一星主廚**，根據『番茄炒蛋』的食譜，給我三點**專業級的改良建議**，著重於食材處理和風味層次。」</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 區塊 5: 實用進階：提示詞模板與溝通應用 (新增追問法實戰範例) -->
+            <div class="mb-6 rounded-lg shadow-2xl bg-indigo-50 border border-indigo-200">
+                <div class="accordion-header p-4 sm:p-5 bg-indigo-600 text-white rounded-t-lg flex justify-between items-center hover:bg-indigo-700 transition" onclick="toggleAccordion(this)">
+                    <h2 class="text-xl font-semibold">5. 實用進階：提示詞模板與溝通應用</h2>
+                    <svg class="w-6 h-6 transform transition-transform duration-300 rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <!-- 內容預設為收合 -->
+                <div class="accordion-content p-4 sm:p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 border-b pb-2">通用 AI 圖像提示詞模板</h3>
+                    <p class="mb-4 text-gray-700">您可以依循六大元素的結構順序來建構一個完整且細緻的 Prompt。關鍵在於**將最核心的主角與畫面構圖放在前面**，並將風格和技術細節放在最後。</p>
+                    <div class="p-4 bg-white rounded-lg border border-indigo-300 mb-4 shadow-inner text-sm overflow-x-auto">
+                        <code class="text-indigo-800 font-mono whitespace-nowrap leading-relaxed block">
+                            [畫面構圖], [主題主角(外觀與特徵)] 在 [環境背景] 中, [附加項目(光線/情緒)], [類型風格], [鏡頭視角/解析度]
+                        </code>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-gray-800 my-4 border-b pb-2">應用技巧實戰範例</h3>
+
+                    <!-- 範例：追問法 -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-4 mb-3">（一）「追問法」精煉提示詞</h4>
+                    <p class="mb-3 text-gray-700">利用多輪追問法與 AI 互動，幫助您將模糊的點子 (如：月球上的太空人) 精煉成專業的提示詞：</p>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-indigo-100 rounded-lg border border-indigo-300">
+                            <p class="font-bold text-indigo-800 mb-1">第一輪：主題與風格追問</p>
+                            <p class="text-sm text-gray-700">**您的提問：**「我想要一張關於『月球上的孤獨太空人』的圖像。請問哪種攝影風格**最具孤獨感**，並請提供三種對應的**色彩形容詞**。」</p>
+                            <p class="text-xs italic text-gray-600 mt-1">（目標：從 AI 處取得專業詞彙，例如：極簡主義、冷藍調、高反差）</p>
+                        </div>
+                        <div class="p-3 bg-indigo-100 rounded-lg border border-indigo-300">
+                            <p class="font-bold text-indigo-800 mb-1">第二輪：細節與構圖追問</p>
+                            <p class="text-sm text-gray-700">**您的提問：**「我決定使用 AI 推薦的**『極簡主義』**風格。請描述在這種風格下，『太空人』的服裝與『月球』背景應該如何簡化，以強調孤獨感，並建議一個適合的**鏡頭視角**。」</p>
+                            <p class="text-xs italic text-gray-600 mt-1">（目標：獲得具體的摹寫詞彙，例如：光滑無反光、單色、廣角鏡頭）</p>
+                        </div>
+                        <div class="p-3 bg-green-100 rounded-lg border border-green-300">
+                            <p class="font-bold text-green-800 mb-1">最終：整合輸出提示詞</p>
+                            <p class="text-sm text-gray-700">**您的最終 Prompt：**<br>
+                            <code class="font-mono text-xs block mt-1 p-1 bg-white rounded">**廣角鏡頭** (Wide Angle), **光滑無反光**的白色太空人, 站在**單色無紋理**的月球表面上, **極簡主義**攝影風格, 帶有**冷藍色調**與高反差。</code></p>
+                            <p class="text-xs italic text-gray-600 mt-1">（結果：將 AI 提供的風格、顏色、細節和鏡頭視角全部整合進模板，形成精準指令。）</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 範例：元素碰撞法 -->
+                    <h4 class="text-xl font-bold text-gray-800 mt-8 mb-3">（二）「元素碰撞法」創新提示詞</h4>
+                    <p class="mb-3 text-gray-700">將兩個完全不相關的元素 A 和 B 強硬結合，創造出令人耳目一新的圖像主題，拓展您的創意邊界：</p>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-yellow-100 rounded-lg border border-yellow-300">
+                            <p class="font-bold text-yellow-800 mb-1">元素 A：東方文化 (主題)</p>
+                            <p class="text-sm text-gray-700">**主題 A：** 傳統的**中國書法家**，正在使用**毛筆**進行創作。</p>
+                            <p class="text-xs italic text-gray-600 mt-1">（關鍵詞：書法家、毛筆、宣紙、傳統建築）</p>
+                        </div>
+                        <div class="p-3 bg-yellow-100 rounded-lg border border-yellow-300">
+                            <p class="font-bold text-yellow-800 mb-1">元素 B：未來科幻 (風格/背景)</p>
+                            <p class="text-sm text-gray-700">**主題 B：** **賽博龐克 (Cyberpunk)** 城市的**霓虹光線**與**高科技義肢**。</p>
+                            <p class="text-xs italic text-gray-600 mt-1">（關鍵詞：霓虹燈、機械、電子線路、高反差）</p>
+                        </div>
+                        <div class="p-3 bg-green-100 rounded-lg border border-green-300">
+                            <p class="font-bold text-green-800 mb-1">最終：碰撞整合 Prompt</p>
+                            <p class="text-sm text-gray-700">**碰撞指令：**「將『中國書法家』與『賽博龐克』元素結合，創造一張獨特的圖像。」</p>
+                            <p class="text-sm text-gray-700 mt-2">**您的最終 Prompt：**<br>
+                            <code class="font-mono text-xs block mt-1 p-1 bg-white rounded">
+                                **特寫鏡頭** (Close-up), 一位戴著**高科技義肢**的**賽博龐克書法家**, 他正在用**發光毛筆**在**電子螢幕**上寫字, **霓虹燈**反射在雨夜的地面上, **高反差**、**極致細節**。
+                            </code></p>
+                            <p class="text-xs italic text-gray-600 mt-1">（結果：成功將「毛筆」變成「發光毛筆」、「宣紙」變成「電子螢幕」，創造出跨越時空的視覺衝擊。）</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript 邏輯：展開/收合 Accordion
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('svg');
+            const isOpen = content.classList.contains('open');
+
+            // 關閉所有其他開著的區塊
+            document.querySelectorAll('.accordion-content').forEach(item => {
+                // 檢查是否是當前點擊的區塊，如果不是且是開著的，就關閉它
+                if (item !== content && item.classList.contains('open')) {
+                    item.classList.remove('open');
+                    item.previousElementSibling.querySelector('svg').classList.remove('rotate-180');
+                }
+            });
+
+            // 切換當前區塊的狀態
+            if (isOpen) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        // 頁面加載時，所有區塊預設為收合狀態，等待使用者點擊。
+    </script>
+</body>
+</html>
